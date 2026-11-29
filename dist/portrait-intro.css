@@ -1,0 +1,25 @@
+/* Portrait intro (portrait-intro.js): black, a white line draws Ruiyuan, the B&W cutout,
+   then the background; afterwards the line travels to the dogs and draws a small head. */
+
+/* set by the inline script in universe.html before first paint, removed when the intro ends */
+html.rb-intro .profile-portrait{background:#000;cursor:default}
+html.rb-intro .profile-portrait>img,html.rb-intro .portrait-cue{opacity:0}
+html.rb-intro .intro-me svg{visibility:hidden}
+html.rb-intro .intro-me.is-ready svg{visibility:visible}
+
+/* the camera stage and its layers, all filling the card */
+.rb-stage,.rb-bg,.rb-person,.rb-person-shape{position:absolute;inset:0}
+.rb-stage{transform-origin:50% 50%;will-change:transform}
+.profile-portrait.rb-playing .rb-bg,.profile-portrait.rb-playing .rb-person{visibility:hidden}
+.profile-portrait.rb-playing .is-on{visibility:visible}
+.rb-person-shape{-webkit-mask:url("/assets/home-profile/ruiyuan-person-mask.png") 0 0/100% 100% no-repeat;mask:url("/assets/home-profile/ruiyuan-person-mask.png") 0 0/100% 100% no-repeat}
+
+/* the line */
+.rb-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.rb-lines path,.intro-me path,.rb-travel path{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
+.rb-travel{position:absolute;left:0;top:0;z-index:50;overflow:visible;pointer-events:none}
+
+/* the small line-drawn Ruiyuan beside the two dogs */
+.home-introduction .intro-me{display:inline-block;vertical-align:middle;width:50px;height:48px;margin:0 1px 0 4px}
+.intro-me svg{display:block;width:100%;height:100%;overflow:visible}
+.intro-me path{stroke-width:11.5}
