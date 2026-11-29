@@ -2,7 +2,7 @@
   The portrait's opening, once per visit (per tab):
   1. the photo card starts black, close in on Ruiyuan;
   2. a white line draws her;
-  3. black-and-white Ruiyuan appears inside the outline, from the middle outwards;
+  3. black-and-white Ruiyuan fades in inside the outline;
   4. the camera pulls back while the background spreads out from her;
   5. hovering turns the photo to colour (home-profile.js, held back until the intro ends);
   6. the line lets go of the photo, travels to the two dogs and draws a small Ruiyuan beside them.
@@ -35,7 +35,6 @@ const dogs = [...document.querySelectorAll('.home-introduction .intro-dog')];
 
 /* ---------- helpers ---------- */
 const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const easeOut = t => 1 - Math.pow(1 - t, 3);
 const easeIn = t => t * t;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const tween = (ms, fn, ease = easeInOut) => new Promise(done => {
@@ -156,7 +155,6 @@ async function play() {
   hide(headPaths);
   if (slot) slot.classList.add('is-ready');
 
-  const fc = [D.face[0] * k, D.face[1] * k];
   const pc = [D.centre[0] * k, D.centre[1] * k];
   const far = (x, y) => Math.max(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y));
 
@@ -173,12 +171,12 @@ async function play() {
   await draw(paths, 2300, 40);
   await wait(200);
 
-  /* 3. black-and-white Ruiyuan, from the middle of the outline outwards */
-  const rp = far(...fc);
-  setMask(person, radial(...fc, -1, 1));
+  /* 3. black-and-white Ruiyuan fades in inside the outline */
+  person.style.opacity = '0';
   person.classList.add('is-on');
-  await tween(1150, t => setMask(person, radial(...fc, (rp + 70) * t - 70, 70)), easeOut);
-  setMask(person, 'none');
+  await tween(1500, t => (person.style.opacity = t), easeInOut);
+  person.style.opacity = '';
+  await wait(150);
 
   /* 4. pull back while the background spreads out from her */
   const rb = far(...pc);
