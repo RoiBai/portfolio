@@ -1,9 +1,9 @@
 /*
   The scroll line. It grows out of the small line-drawn Ruiyuan beside the dogs and follows the
-  scroll: down to Recent News, where it becomes a party popper and fires line confetti; on to GlanceMap
-  (VR headset), Color in Context (a palette whose paint wells appear), Icon Color Design (AR glasses
-  whose lenses catch a glint), Games (a controller whose buttons appear) and finally circles Research.
-  Everything is drawn in white line.
+  scroll: to the corner of Recent News, where it becomes a party popper and fires line confetti;
+  then GlanceMap (a VR headset), Color in Context (a palette whose paint wells appear), Icon Color
+  Design (glasses hanging on the line, with a small AR panel), Games (a controller whose d-pad and
+  buttons appear), and finally a loop around Research. Everything is drawn in white line.
   Only one object is on screen at a time: the tail of the line eats the last object while the head
   draws the next, so each one seems to turn into the next. Scrolling back up runs it in reverse.
   The route is measured from the page and threads through the side gaps and the space between rows.
@@ -35,6 +35,17 @@ function textBox(el) {
   if (!rs.length) return box(el);
   return mk(Math.min(...rs.map((r) => r.left)) + scrollX, Math.min(...rs.map((r) => r.top)) + scrollY,
     Math.max(...rs.map((r) => r.right)) + scrollX, Math.max(...rs.map((r) => r.bottom)) + scrollY);
+}
+/* the last line of a paragraph */
+function lastLine(el) {
+  if (!el) return null;
+  const rg = document.createRange();
+  rg.selectNodeContents(el);
+  const rs = [...rg.getClientRects()].filter((r) => r.width > 0);
+  if (!rs.length) return null;
+  const top = Math.max(...rs.map((r) => r.top));
+  const line = rs.filter((r) => r.top > top - 4);
+  return mk(Math.min(...line.map((r) => r.left)) + scrollX, top + scrollY, Math.max(...line.map((r) => r.right)) + scrollX, Math.max(...line.map((r) => r.bottom)) + scrollY);
 }
 function mk(l, t, r, b) {
   return { l, t, r, b, w: r - l, h: b - t, cx: (l + r) / 2, cy: (t + b) / 2 };
@@ -73,21 +84,27 @@ const ICONS = {
       ...ell(76, 44, 6.5, 6.5, 0, 360, 10), [80, 52], [74, 62], [70, 72], [67, 84], [64, 96]],
     wells: [[24, 30, 6.4], [44, 16, 6], [67, 17, 6], [19, 51, 6], [40, 62, 6.2]],
   },
-  /* AR glasses: thick top bar (drawn twice, as the frame is), bridge, temples */
+  /* glasses hanging on the line: in at the bridge, round the left lens, over the bridge, round the
+     right lens, out down between the lenses; a small AR panel appears once they're whole */
   ar: {
-    w: 120, h: 44,
-    pts: [[-10, 12], [2, 12], [10, 11], [30, 10], [50, 11], [52, 16], [52, 30], [47, 38], [17, 38], [10, 32], [10, 16],
-      [14, 10], [32, 9], [50, 10], [56, 6], [60, 5], [64, 6], [70, 10], [90, 10], [110, 11], [112, 16], [112, 30],
-      [107, 38], [77, 38], [70, 32], [70, 16], [74, 10], [92, 9], [110, 10], [118, 12], [130, 12]],
-    glints: [[[19, 31], [27, 18]], [[26, 34], [31, 26]], [[79, 31], [87, 18]], [[86, 34], [91, 26]]],
+    w: 120, h: 50,
+    pts: [[60, -10], [60, 2], [57, 8], [52, 12], [40, 10], [24, 10], [12, 11], [8, 16], [8, 27], [13, 36], [24, 40],
+      [38, 40], [46, 37], [50, 30], [51, 21], [52, 13], [56, 9], [60, 8], [64, 9], [68, 13], [80, 10], [96, 10], [108, 11],
+      [112, 16], [112, 27], [107, 36], [96, 40], [82, 40], [74, 37], [70, 30], [69, 21], [68, 14], [63, 20], [60, 30],
+      [60, 46], [60, 60]],
+    hud: ['M94 -24H120Q124 -24 124 -20V-8Q124 -4 120 -4H94Q90 -4 90 -8V-20Q90 -24 94 -24Z', 'M95 -17H111', 'M95 -11H117',
+      'M101 6L97 -1', 'M108 6L112 -1', 'M82 -16V-22M79 -19H85'],
   },
-  /* game controller: enters at the right shoulder, buttons, d-pad, leaves past the left shoulder */
+  /* game controller: one rounded outline, in at the left shoulder and round clockwise, out to the left;
+     the d-pad and buttons appear once it's whole */
   controller: {
     w: 120, h: 72,
-    pts: [[104, -6], [98, 6], [92, 12], [28, 12], [14, 18], [5, 36], [2, 54], [9, 65], [22, 64], [34, 50], [86, 50],
-      [98, 64], [111, 65], [118, 54], [115, 36], [106, 18], [93, 12.5], [90, 18], ...ell(88, 31, 8, 8, -70, 290, 12),
-      [70, 32], [44, 31], [40, 31], [24, 31], [32, 31], [32, 23], [32, 39], [32, 31], [22, 24], [10, 19], [-4, 15], [-18, 13]],
-    buttons: [[88, 25], [94, 31], [88, 37], [82, 31]],
+    pts: [[30, -4], [24, 6], [20, 11], [42, 10], [60, 11], [78, 10], [100, 11], [110, 15], [116, 25], [120, 40], [121, 53],
+      [117, 63], [108, 68], [99, 64], [92, 55], [84, 49], [60, 47], [36, 49], [28, 55], [21, 64], [12, 68], [3, 63],
+      [-1, 53], [0, 40], [4, 25], [10, 15], [20, 11], [24, 11], [14, 8], [2, 6], [-14, 5]],
+    dpad: ['M24 31H40', 'M32 23V39'],
+    buttons: [[88, 24], [95, 31], [88, 38], [81, 31]],
+    small: ['M53 28H57', 'M63 28H67'],
   },
 };
 
@@ -122,6 +139,7 @@ function measure() {
     W: innerWidth, H: innerHeight, docW: root.scrollWidth, docH: root.scrollHeight,
     head: box(slot), intro: textBox(q('.home-introduction p:last-of-type')),
     newsTitle: textBox(q('#news-title')), newsList: box(q('#news ol')), news: box(q('#news')),
+    newsLast: lastLine(q('#news li:last-child p')),
     side: box(q('.profile-sidebar')) || box(q('.profile-portrait')),
     selTitle: textBox(q('.selected-projects-header h2')), selHeader: box(q('.selected-projects-header')),
     rows: box(q('.glance-row')),
@@ -131,7 +149,7 @@ function measure() {
     games: box(q('#games')), gamesTitle: textBox(q('#games-title')), gamesChoices: box(q('#games .project-choices')),
     research: box(q('#research')), researchTitle: textBox(q('#research-title')),
   };
-  for (const k in m) if (m[k] === null) return null;
+  for (const k in m) if (m[k] === null && k !== 'newsLast') return null;
   return m;
 }
 
@@ -143,39 +161,44 @@ function build(m) {
   const add = (pts, stop) => pieces.push({ pts: stop ? pts : wander(pts), stop });
 
   /* objects */
-  const popper = place(ICONS.popper, m.newsTitle.r + 12 + 26, m.newsTitle.cy - 6, 52);
+  const popW = 52;
+  /* the popper sits at the bottom-right corner of the news block, clear of its last line of text */
+  let popY = m.news.b + 4;
+  if (m.newsLast && m.newsLast.r > m.news.r - popW - 40 && m.newsLast.b > m.news.b - 24) popY = m.news.b + 26;
+  const popper = place(ICONS.popper, m.news.r - popW / 2 - 4, popY, popW);
   const vr = place(ICONS.vr, m.glanceTitle.r + 44 + 46, m.glanceTitle.cy + 2, 92);
   const palW = 84;
   const palette = m.rows.r - m.colorImg.r >= 124
     ? place(ICONS.palette, (m.colorImg.r + m.rows.r) / 2, m.colorImg.cy, palW)
     : place(ICONS.palette, m.colorTitle.r + 34 + palW / 2, m.colorTitle.cy, palW);
-  const arW = 90;
-  const arBeside = m.iconArt.l - m.iconTitle.r >= arW + 46;
+  const arW = 92;
+  const arBeside = m.iconArt.l - m.iconTitle.r >= arW + 44;
   const ar = arBeside
-    ? place(ICONS.ar, (m.iconTitle.r + m.iconArt.l) / 2, m.iconTitle.t + 34, arW)
-    : place(ICONS.ar, m.iconArt.l + 20 + arW / 2, (m.icon.t + m.iconArt.t) / 2, arW);
-  const ctrl = place(ICONS.controller, m.gamesTitle.r + 40 + 44, m.gamesTitle.cy + 4, 88);
+    ? place(ICONS.ar, (m.iconTitle.r + m.iconArt.l) / 2 - 6, m.iconTitle.t + 40, arW)
+    : place(ICONS.ar, m.iconArt.l + 24 + arW / 2, (m.icon.t + m.iconArt.t) / 2 + 6, arW);
+  const ctrl = place(ICONS.controller, m.gamesTitle.r + 44 + 46, m.gamesTitle.cy + 4, 92);
 
-  /* 0. out of the small head, through the strip above Recent News, into the popper */
+  /* 0. out of the small head, over to the right side, down beside the news, into the popper's rim */
   const h0 = [m.head.cx, m.head.b - 3];
   const gapA = (Math.max(m.intro.b, m.head.b) + m.newsTitle.t) / 2;
   const pIn = popper.pts[0];
-  const lead0 = [[h0[0], h0[1]], [h0[0] - 4, h0[1] + 8], [h0[0] - 22, gapA]];
-  if (h0[0] - 60 > pIn[0] + 40) lead0.push([(h0[0] + pIn[0]) / 2, gapA + 2]);
-  lead0.push([pIn[0] + 30, gapA + 3], [pIn[0] + 8, pIn[1] - 6]);
+  const lead0 = [[h0[0], h0[1]], [h0[0] + 4, h0[1] + 8]];
+  if (h0[0] < laneR - 160) lead0.push([h0[0] + 26, gapA], [(h0[0] + laneR) / 2, gapA + 3], [laneR - 40, gapA]);
+  else lead0.push([h0[0] + 26, h0[1] + 22], [laneR - 30, gapA + 10]);
+  lead0.push([laneR, gapA + 44], [laneR + 2, pIn[1] - 50], [laneR - 10, pIn[1] - 16], [pIn[0] + 14, pIn[1] - 4]);
   add(lead0);
   add(popper.pts, { name: 'popper', obj: popper, y: popper.cy });
 
-  /* 1. down the gutter beside the news, across above Selected Projects, down the right side,
-        back across above GlanceMap, round into the headset's left strap */
+  /* 1. left along the gap under the news, down past Selected Projects' heading, left above
+        GlanceMap, round into the headset's left strap */
   const pOut = popper.pts[popper.pts.length - 1];
-  const gx = (m.side.r + m.news.l) / 2;
   const gapB = (m.news.b + m.selHeader.t) / 2;
   const gapC = (m.selTitle.b + m.glanceImg.t) / 2;
+  const downX = Math.min(m.selTitle.r + 56, pOut[0] - 80);
   const vIn = vr.pts[0];
-  add([[pOut[0] - 14, pOut[1] + 6], [gx + 4, m.newsTitle.b + 18], [gx, m.newsList.t + 60], [gx - 2, m.news.b - 10],
-    [gx + 40, gapB], [(gx + laneR) / 2, gapB + 4], [laneR - 40, gapB], [laneR, gapB + 44], [laneR + 2, gapC - 40],
-    [laneR - 40, gapC], [(laneR + vr.cx) / 2, gapC + 3], [vr.cx + 20, gapC + 2], [vIn[0] - 18, vIn[1] - 22], [vIn[0] - 12, vIn[1]]]);
+  add([[pOut[0] - 16, Math.max(pOut[1] + 6, gapB)], [(pOut[0] + downX) / 2, Math.max(pOut[1] + 10, gapB + 4)], [downX + 40, gapB + 6],
+    [downX, gapB + 46], [downX + 2, gapC - 40], [downX - 40, gapC], [(downX + vr.cx) / 2, gapC + 3], [vr.cx + 20, gapC + 2],
+    [vIn[0] - 18, vIn[1] - 22], [vIn[0] - 12, vIn[1]]]);
   add(vr.pts, { name: 'vr', obj: vr, y: vr.cy });
 
   /* 2. down the channel between GlanceMap's words and picture, across the gap to the right side,
@@ -189,24 +212,25 @@ function build(m) {
     [laneR + 2, palIn[1] - 40], [laneR - 16, palIn[1] - 6], [palIn[0] + 10, palIn[1]]]);
   add(palette.pts, { name: 'palette', obj: palette, y: palette.cy });
 
-  /* 3. down and across the gap to the left side, then right again above the Icon Color title
-        and into the glasses' left temple */
+  /* 3. down and across the gap to the left side, then right again above the Icon Color title,
+        and down onto the glasses' bridge */
   const palOut = palette.pts[palette.pts.length - 1];
   const gapE = (Math.max(m.colorImg.b, m.colorPills.b) + Math.min(m.iconArt.t, m.iconTitle.t)) / 2;
   const aIn = ar.pts[0];
-  const overIcon = arBeside ? Math.min(m.iconTitle.t - 22, (gapE + m.iconTitle.t) / 2 + 8) : aIn[1];
+  const overIcon = arBeside ? Math.min(m.iconTitle.t - 24, aIn[1] - 6) : aIn[1] - 8;
   add([[palOut[0] - 2, palOut[1] + 10], [palOut[0] - 24, gapE], [(palOut[0] + laneL) / 2, gapE + 4], [laneL + 40, gapE],
-    [laneL, gapE + 36], [laneL + 30, overIcon], [(laneL + aIn[0]) / 2, overIcon + 3], [aIn[0] - 40, overIcon + 2],
-    [aIn[0] - 14, aIn[1] - 4]]);
+    [laneL, gapE + 36], [laneL + 30, overIcon], [(laneL + aIn[0]) / 2, overIcon + 3], [aIn[0] - 44, overIcon + 2],
+    [aIn[0] - 8, aIn[1] - 12]]);
   add(ar.pts, { name: 'ar', obj: ar, y: ar.cy });
 
-  /* 4. down beside the comic, back left in the gap above Games, into the controller's shoulder */
+  /* 4. down from between the lenses (beside the comic), left in the gap above Games, onto the
+        controller's left shoulder */
   const aOut = ar.pts[ar.pts.length - 1];
-  const ch2 = arBeside ? Math.max(aOut[0] + 12, (Math.max(m.iconDesc.r, m.iconPills.r) + m.iconArt.l) / 2) : m.iconArt.l - 22;
+  const ch2 = arBeside ? Math.max(aOut[0] + 14, (Math.max(m.iconDesc.r, m.iconPills.r) + m.iconArt.l) / 2) : m.iconArt.l - 22;
   const gapF = (Math.max(m.iconArt.b, m.iconPills.b) + m.gamesTitle.t) / 2;
   const cIn = ctrl.pts[0];
-  add([[aOut[0] + 10, aOut[1] + 6], [ch2, aOut[1] + 40], [ch2 + 2, (aOut[1] + gapF) / 2], [ch2, gapF - 30],
-    [ch2 - 40, gapF], [(ch2 + cIn[0]) / 2, gapF + 4], [cIn[0] + 40, gapF + 2], [cIn[0] + 4, cIn[1] - 10]]);
+  add([[aOut[0] + (ch2 - aOut[0]) / 2, aOut[1] + 14], [ch2, aOut[1] + 40], [ch2 + 2, (aOut[1] + gapF) / 2], [ch2, gapF - 30],
+    [ch2 - 40, gapF], [(ch2 + cIn[0]) / 2, gapF + 3], [cIn[0] + 44, gapF + 2], [cIn[0] + 8, cIn[1] - 10]]);
   add(ctrl.pts, { name: 'controller', obj: ctrl, y: ctrl.cy });
 
   /* 5. left over the Games title, down the left side past the games, along the gap above
@@ -214,8 +238,8 @@ function build(m) {
   const cOut = ctrl.pts[ctrl.pts.length - 1];
   const rt = m.researchTitle;
   const gapG = (m.gamesChoices.b + rt.t) / 2;
-  const overGames = Math.min(cOut[1] - 20, m.gamesTitle.t - 14);
-  add([[cOut[0] - 14, cOut[1] - 8], [(cOut[0] + laneL) / 2, overGames], [laneL + 36, overGames + 2], [laneL, m.gamesTitle.b + 16],
+  const overGames = Math.min(cOut[1] - 6, m.gamesTitle.t - 14);
+  add([[cOut[0] - 14, cOut[1] - 4], [(cOut[0] + laneL) / 2, overGames], [laneL + 36, overGames + 2], [laneL, m.gamesTitle.b + 16],
     [laneL - 2, m.gamesChoices.t + 40], [laneL - 2, m.gamesChoices.b - 30], [laneL + 30, gapG], [rt.cx, gapG - 2], [rt.r + 26, rt.t - 4]]);
   const rx = rt.w / 2 + 22, ry = rt.h / 2 + 9;
   const loop = ell(rt.cx + 2, rt.cy + 1, rx, ry, -10, -385, 26).map(([x, y], i) => [x + Math.sin(i * 1.7) * 1.6, y]);
@@ -293,28 +317,31 @@ function layout() {
   const k = L / cum[cum.length - 1];
   const stops = r.stops.map((s) => ({ ...s, a: cum[s.i0] * k, b: cum[s.i1] * k }));
 
-  /* small line details that appear once an object is whole: paint wells, lens glints, buttons */
+  /* small line details that appear once an object is whole: paint wells, the AR panel, the
+     controller's d-pad and buttons. Each sits in a wrapper that does the pop; the shape inside
+     carries the object's transform */
   deco.textContent = '';
   const pal = r.palette, ar = r.ar, ct = r.ctrl;
   const g = (cls) => { const n = document.createElementNS(NS, 'g'); n.setAttribute('class', cls); deco.appendChild(n); return n; };
-  const ring = (parent, [cx, cy], rr, i, step) => {
-    const n = document.createElementNS(NS, 'circle');
-    n.setAttribute('cx', cx); n.setAttribute('cy', cy); n.setAttribute('r', rr);
-    n.style.transitionDelay = `${i * step}ms`;
-    parent.appendChild(n);
+  const item = (parent, obj, tag, attrs, i, step) => {
+    const w = document.createElementNS(NS, 'g');
+    w.style.transitionDelay = `${i * step}ms`;
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    n.setAttribute('transform', `translate(${obj.ox.toFixed(1)} ${obj.oy.toFixed(1)}) scale(${obj.s.toFixed(4)})`);
+    n.setAttribute('stroke-width', (1.3 / obj.s).toFixed(2));
+    w.appendChild(n);
+    parent.appendChild(w);
   };
   const paint = g('rb-deco rb-paint');
-  ICONS.palette.wells.forEach(([x, y, rr], i) => ring(paint, pal.P([x, y]), rr * pal.s, i, 70));
-  const tint = g('rb-deco rb-glint');
-  ICONS.ar.glints.forEach(([a, b], i) => {
-    const n = document.createElementNS(NS, 'path');
-    const [ax, ay] = ar.P(a), [bx, by] = ar.P(b);
-    n.setAttribute('d', `M${ax.toFixed(1)} ${ay.toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}`);
-    n.style.transitionDelay = `${i * 80}ms`;
-    tint.appendChild(n);
-  });
-  const lights = g('rb-deco rb-buttons');
-  ICONS.controller.buttons.forEach(([x, y], i) => ring(lights, ct.P([x, y]), 2.7 * ct.s, i, 60));
+  ICONS.palette.wells.forEach(([x, y, rr], i) => item(paint, pal, 'circle', { cx: x, cy: y, r: rr }, i, 70));
+  const hud = g('rb-deco rb-hud');
+  ICONS.ar.hud.forEach((d, i) => item(hud, ar, 'path', { d }, i, 70));
+  const pad = g('rb-deco rb-pad');
+  let n = 0;
+  ICONS.controller.dpad.forEach((d) => item(pad, ct, 'path', { d }, n++, 50));
+  ICONS.controller.buttons.forEach(([x, y]) => item(pad, ct, 'circle', { cx: x, cy: y, r: 3 }, n++, 50));
+  ICONS.controller.small.forEach((d) => item(pad, ct, 'path', { d }, n++, 50));
 
   /* keyframes: scroll focus → [tail, head] along the line */
   const startF = m.head.b;
@@ -326,7 +353,7 @@ function layout() {
     if (i < stops.length - 1) K.push({ f: arrive + HOLD, t, h: s.b });
   });
   const maxScroll = Math.max(0, m.docH - m.H);
-  state = { L, stops, K, maxScroll, H: m.H, popper: r.popper, paint, tint, lights, fired: false };
+  state = { L, stops, K, maxScroll, H: m.H, popper: r.popper, paint, hud, pad, fired: false };
   if (DEBUG) { path.style.strokeDasharray = 'none'; path.style.strokeDashoffset = 0; debugMarks(r); return; }
   update();
 }
@@ -373,8 +400,8 @@ function update() {
   if (pop && !state.fired) { state.fired = true; confetti(state.popper); }
   if (!pop && h < stops[0].b - 12) state.fired = false;
   state.paint.classList.toggle('is-on', whole('palette'));
-  state.tint.classList.toggle('is-on', whole('ar'));  // glints
-  state.lights.classList.toggle('is-on', whole('controller'));
+  state.hud.classList.toggle('is-on', whole('ar'));
+  state.pad.classList.toggle('is-on', whole('controller'));
 }
 
 /* line confetti: short dashes, little rings and curly streamers, all white */
@@ -411,7 +438,7 @@ function debugMarks(r) {
     c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', 4); c.setAttribute('fill', '#f0f');
     deco.appendChild(c);
   }
-  state.paint.classList.add('is-on'); state.tint.classList.add('is-on'); state.lights.classList.add('is-on');
+  state.paint.classList.add('is-on'); state.hud.classList.add('is-on'); state.pad.classList.add('is-on');
   for (const x of [r.laneL, r.laneR]) {
     const l = document.createElementNS(NS, 'line');
     l.setAttribute('x1', x); l.setAttribute('x2', x); l.setAttribute('y1', 0); l.setAttribute('y2', root.scrollHeight);
