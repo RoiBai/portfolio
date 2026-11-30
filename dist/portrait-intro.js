@@ -118,6 +118,7 @@ function hop(nodes) {
   ], { duration: 560, delay: 120 + i * 130, easing: 'ease-out' }));
 }
 function finish() {
+  if (!slot || !slot._drawn) setTimeout(() => { if (!slot || !slot.classList.contains('is-ready')) document.dispatchEvent(new CustomEvent('rb:head-drawn')); }, 0);
   root.classList.remove('rb-intro');
   card.classList.remove('rb-playing');
   try { sessionStorage.setItem(KEY, '1'); } catch {}
@@ -199,6 +200,7 @@ async function play() {
     if (!headPaths.length || slot._drawn) return;
     slot._drawn = true;
     await draw(headPaths, 1300, 25);
+    document.dispatchEvent(new CustomEvent('rb:head-drawn'));
     hop([...dogs, slot]);
   };
   if (!slot || !inView(slot)) {

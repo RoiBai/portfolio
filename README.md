@@ -37,6 +37,7 @@ Import the repository with its root directory unchanged. The checked-in `vercel.
 
 - `dist/universe.html`, `homepage.*`, `name-hero.*`, `hero-intro.*`: homepage, hover states and particle scene.
 - `dist/portrait-intro.*`: the portrait's opening line drawing (once per visit) and the small line-drawn head beside the dogs; strokes are stored in the photo card's 4:3 units.
+- `dist/portrait-trail.js`: the white scroll line that grows out of the small head and turns into a party popper, VR headset, palette, AR glasses and controller on the way down to Research (wide layouts only; styles live in `portrait-intro.css`).
 - `dist/app.js`, `case-editorial.js`, `case-compositions.js`, `case-simple.css`: case rendering, readable annotations and layered source figures.
 - `dist/source-figures.js`: drawing the original source connector paths.
 - `dist/data-viz.*`: source-verified numerical charts and animated values.
