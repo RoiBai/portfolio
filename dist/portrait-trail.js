@@ -61,20 +61,22 @@ const ell = (cx, cy, rx, ry, a0, a1, n) => {
 
 /* ---------- the objects, as single strokes in their own units ---------- */
 const ICONS = {
-  /* tip bottom-left, mouth top-right; enters at the rim, leaves from the tip */
+  /* tip bottom-right, mouth up-left towards the news; enters at the upper rim, leaves from the tip */
   popper: {
-    w: 100, h: 100, mouth: [64, 34], aim: [0.69, -0.72],
-    pts: [[80, 49], [79, 41], [69.5, 28], [57, 19], [48, 19], [49, 27], [58.5, 40], [71, 49], [80.5, 50.5],
-      [64, 58], [48, 66.5], [30, 76], [16, 84], [16, 84], [24, 68], [32, 51.4], [40, 35], [48, 19], [48, 19],
-      [62, 59], [32, 51.4], [39, 71.5], [22.4, 71], [16, 84], [10, 92], [4, 98]],
+    w: 100, h: 100, mouth: [36, 34], aim: [-0.69, -0.72],
+    pts: [[52, 19], [43.3, 19.1], [30.5, 28.2], [20.9, 40.7], [20, 49], [28.7, 48.9], [41.5, 39.8], [51.2, 27.3], [52.6, 17.6],
+      [68, 51.4], [84, 84], [84, 84], [52, 66.6], [20, 49], [20, 49], [61, 37], [52, 66.6], [72.4, 60.5], [71.2, 77], [84, 84],
+      [78, 93], [68, 100]],
   },
-  /* VR headset: strap in on the left, body with nose notch, two lenses, strap out on the right */
+  /* VR headset: in on the left strap, round the shell (nose cut-out at the bottom), up and over the
+     head strap, out on the right strap; a highlight appears on the visor once it's whole */
   vr: {
     w: 120, h: 64,
-    pts: [[-8, 30], [4, 30], [15, 30], [16, 38], [18, 48], [24, 54], [32, 55], [50, 55], [55, 52], [60, 44], [65, 52],
-      [70, 55], [88, 55], [96, 54], [102, 48], [104, 38], [104, 20], [102, 11], [95, 6], [25, 6], [18, 11], [16, 19],
-      [18, 27], ...ell(40, 30, 12, 9, 180, 540, 12), ...ell(40, 30, 12, 9, 180, 360, 6).slice(1), [60, 31],
-      ...ell(80, 30, 12, 9, 180, 540, 12), ...ell(80, 30, 12, 9, 180, 360, 6).slice(1), [104, 30], [116, 30], [128, 30]],
+    pts: [[-10, 36], [2, 36], [12, 37], [13, 46], [18, 53], [28, 56], [46, 56], [52, 54], [56, 48], [60, 45], [64, 48],
+      [68, 54], [74, 56], [92, 56], [102, 53], [107, 46], [108, 36], [107, 26], [102, 19], [92, 16], [28, 16], [18, 19],
+      [13, 26], [12, 33], [8, 28], [6, 18], [14, 7], [34, 1], [60, -1], [86, 1], [106, 7], [114, 18], [112, 28], [118, 35],
+      [130, 36]],
+    shine: ['M22 30Q24 23 34 22'],
   },
   /* artist's palette with a thumb hole; enters on the right, leaves down through the notch */
   palette: {
@@ -166,7 +168,7 @@ function build(m) {
   let popY = m.news.b + 4;
   if (m.newsLast && m.newsLast.r > m.news.r - popW - 40 && m.newsLast.b > m.news.b - 24) popY = m.news.b + 26;
   const popper = place(ICONS.popper, m.news.r - popW / 2 - 4, popY, popW);
-  const vr = place(ICONS.vr, m.glanceTitle.r + 44 + 46, m.glanceTitle.cy + 2, 92);
+  const vr = place(ICONS.vr, m.glanceTitle.r + 44 + 52, m.glanceTitle.cy + 4, 104);
   const palW = 84;
   const palette = m.rows.r - m.colorImg.r >= 124
     ? place(ICONS.palette, (m.colorImg.r + m.rows.r) / 2, m.colorImg.cy, palW)
@@ -201,26 +203,26 @@ function build(m) {
     [vIn[0] - 18, vIn[1] - 22], [vIn[0] - 12, vIn[1]]]);
   add(vr.pts, { name: 'vr', obj: vr, y: vr.cy });
 
-  /* 2. down the channel between GlanceMap's words and picture, across the gap to the right side,
-        down, and into the palette from the right */
+  /* 2. down the channel between GlanceMap's words and picture, right along the gap, and down into
+        the palette's right edge */
   const vOut = vr.pts[vr.pts.length - 1];
   const ch1 = (Math.max(m.glanceDesc.r, m.glancePills.r) + m.glanceImg.l) / 2;
   const gapD = (Math.max(m.glanceImg.b, m.glancePills.b) + Math.min(m.colorImg.t, m.colorTitle.t)) / 2;
   const palIn = palette.pts[0];
+  const palX = Math.min(laneR, palIn[0] + 26);
   add([[Math.min(ch1 - 18, vOut[0] + 26), vOut[1] + 6], [ch1, vOut[1] + 40], [ch1 + 2, (vOut[1] + gapD) / 2], [ch1, gapD - 34],
-    [ch1 + 40, gapD], [(ch1 + laneR) / 2, gapD + 4], [laneR - 40, gapD], [laneR, gapD + 40],
-    [laneR + 2, palIn[1] - 40], [laneR - 16, palIn[1] - 6], [palIn[0] + 10, palIn[1]]]);
+    [ch1 + 40, gapD], [(ch1 + palX) / 2, gapD + 4], [palX - 36, gapD + 2], [palX, gapD + 34],
+    [palX + 1, palIn[1] - 30], [palIn[0] + 8, palIn[1] - 3]]);
   add(palette.pts, { name: 'palette', obj: palette, y: palette.cy });
 
-  /* 3. down and across the gap to the left side, then right again above the Icon Color title,
-        and down onto the glasses' bridge */
+  /* 3. down from the palette and straight left along the gap, then down onto the glasses' bridge */
   const palOut = palette.pts[palette.pts.length - 1];
   const gapE = (Math.max(m.colorImg.b, m.colorPills.b) + Math.min(m.iconArt.t, m.iconTitle.t)) / 2;
   const aIn = ar.pts[0];
   const overIcon = arBeside ? Math.min(m.iconTitle.t - 24, aIn[1] - 6) : aIn[1] - 8;
-  add([[palOut[0] - 2, palOut[1] + 10], [palOut[0] - 24, gapE], [(palOut[0] + laneL) / 2, gapE + 4], [laneL + 40, gapE],
-    [laneL, gapE + 36], [laneL + 30, overIcon], [(laneL + aIn[0]) / 2, overIcon + 3], [aIn[0] - 44, overIcon + 2],
-    [aIn[0] - 8, aIn[1] - 12]]);
+  const runY = Math.min(gapE, overIcon);
+  add([[palOut[0] - 2, palOut[1] + 10], [palOut[0] - 24, runY], [(palOut[0] + aIn[0]) / 2, runY + 4], [aIn[0] + 40, runY + 2],
+    [aIn[0] + 6, Math.max(runY + 22, aIn[1] - 14)], [aIn[0], aIn[1] - 4]]);
   add(ar.pts, { name: 'ar', obj: ar, y: ar.cy });
 
   /* 4. down from between the lenses (beside the comic), left in the gap above Games, onto the
@@ -252,7 +254,7 @@ function build(m) {
     all.push(...pc.pts);
     if (pc.stop) stops.push({ ...pc.stop, i0: from, i1: all.length - 1 });
   }
-  return { all, stops, popper, palette, ar, ctrl, laneL, laneR };
+  return { all, stops, popper, vr, palette, ar, ctrl, laneL, laneR };
 }
 
 /* Catmull-Rom through the points, returned as cubic segments */
@@ -321,7 +323,7 @@ function layout() {
      controller's d-pad and buttons. Each sits in a wrapper that does the pop; the shape inside
      carries the object's transform */
   deco.textContent = '';
-  const pal = r.palette, ar = r.ar, ct = r.ctrl;
+  const pal = r.palette, ar = r.ar, ct = r.ctrl, vh = r.vr;
   const g = (cls) => { const n = document.createElementNS(NS, 'g'); n.setAttribute('class', cls); deco.appendChild(n); return n; };
   const item = (parent, obj, tag, attrs, i, step) => {
     const w = document.createElementNS(NS, 'g');
@@ -333,6 +335,8 @@ function layout() {
     w.appendChild(n);
     parent.appendChild(w);
   };
+  const shine = g('rb-deco rb-shine');
+  ICONS.vr.shine.forEach((d, i) => item(shine, vh, 'path', { d }, i, 60));
   const paint = g('rb-deco rb-paint');
   ICONS.palette.wells.forEach(([x, y, rr], i) => item(paint, pal, 'circle', { cx: x, cy: y, r: rr }, i, 70));
   const hud = g('rb-deco rb-hud');
@@ -353,7 +357,7 @@ function layout() {
     if (i < stops.length - 1) K.push({ f: arrive + HOLD, t, h: s.b });
   });
   const maxScroll = Math.max(0, m.docH - m.H);
-  state = { L, stops, K, maxScroll, H: m.H, popper: r.popper, paint, hud, pad, fired: false };
+  state = { L, stops, K, maxScroll, H: m.H, popper: r.popper, shine, paint, hud, pad, fired: false };
   if (DEBUG) { path.style.strokeDasharray = 'none'; path.style.strokeDashoffset = 0; debugMarks(r); return; }
   update();
 }
@@ -399,6 +403,7 @@ function update() {
   const pop = whole('popper');
   if (pop && !state.fired) { state.fired = true; confetti(state.popper); }
   if (!pop && h < stops[0].b - 12) state.fired = false;
+  state.shine.classList.toggle('is-on', whole('vr'));
   state.paint.classList.toggle('is-on', whole('palette'));
   state.hud.classList.toggle('is-on', whole('ar'));
   state.pad.classList.toggle('is-on', whole('controller'));
@@ -438,7 +443,7 @@ function debugMarks(r) {
     c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', 4); c.setAttribute('fill', '#f0f');
     deco.appendChild(c);
   }
-  state.paint.classList.add('is-on'); state.hud.classList.add('is-on'); state.pad.classList.add('is-on');
+  state.shine.classList.add('is-on'); state.paint.classList.add('is-on'); state.hud.classList.add('is-on'); state.pad.classList.add('is-on');
   for (const x of [r.laneL, r.laneR]) {
     const l = document.createElementNS(NS, 'line');
     l.setAttribute('x1', x); l.setAttribute('x2', x); l.setAttribute('y1', 0); l.setAttribute('y2', root.scrollHeight);
