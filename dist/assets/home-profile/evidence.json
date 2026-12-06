@@ -12,10 +12,11 @@
       "modification": "None"
     },
     "Ruiyuan_Bai_CV.pdf": {
-      "source": "output/cv/Ruiyuan_Bai_CV.tex",
-      "source_modified": "2026-11-04",
-      "generation": "Visible LaTeX content rendered to two-page PDF; comments excluded; text unchanged",
-      "verification": "Whitespace-normalized text match against render; both pages visually checked"
+      "source": "Resume.pdf, supplied by Ruiyuan Bai",
+      "updated_on": "2026-12-07",
+      "modification": "None; original PDF copied unchanged",
+      "verification": "SHA-256 matches the user-supplied file",
+      "sha256": "7f75df490e8985a675fceaf7ff898d2a013c7c61a880b984de8358f24af24951"
     }
   }
 }
